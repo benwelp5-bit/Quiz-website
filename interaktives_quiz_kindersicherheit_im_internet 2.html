@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wusstest du...? Quiz</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin:0; background:linear-gradient(135deg,#667eea,#764ba2); }
+    .container { display:flex; justify-content:center; align-items:center; height:100vh; }
+    .card { background:white; padding:30px; border-radius:15px; box-shadow:0 10px 25px rgba(0,0,0,0.2); text-align:center; max-width:600px; width:90%; }
+    h1 { margin-bottom:20px; }
+    button { padding:12px 20px; border:none; border-radius:8px; font-size:1em; cursor:pointer; }
+    .start-btn { background:#ff7a18; color:white; font-size:1.2em; }
+    .start-btn:hover { opacity:0.9; }
+    .quiz-container { display:none; }
+    .question { margin-bottom:20px; }
+    .answer-btn { display:block; margin:8px 0; padding:12px; width:100%; border:none; border-radius:8px; background:#007BFF; color:white; }
+    .correct { background:#28a745 !important; }
+    .wrong { background:#dc3545 !important; }
+    .feedback { margin-top:10px; font-weight:bold; }
+    .info-box { margin-top:12px; padding:12px; border-radius:8px; background:#eef5ff; }
+    .next-btn { margin-top:15px; background:#6c757d; color:white; }
+  </style>
+</head>
+<body>
+
+<div class="container" id="startScreen">
+  <div class="card">
+    <h1>🧠 Wusstest du…?</h1>
+    <p>Teste dein Wissen über Sicherheit im Internet!</p>
+    <button class="start-btn" onclick="startQuiz()">🚀 Start</button>
+  </div>
+</div>
+
+<div class="container quiz-container" id="quizScreen">
+  <div class="card">
+    <div id="quiz"></div>
+    <div id="score"></div>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  {
+    question: "Warum ist Kindersicherheit im Internet wichtig?",
+    answers: ["Kinder mögen keine Geräte", "Es gibt Risiken wie Cybermobbing", "Internet wird abgeschafft"],
+    correct: 1,
+    info: "Die richtige Antwort ist: Es gibt Risiken wie Cybermobbing. Kinder können online mit Mobbing, Fake News oder ungeeigneten Inhalten konfrontiert werden. Deshalb ist es wichtig, sie zu schützen und ihnen den sicheren Umgang mit dem Internet zu zeigen."
+  },
+  {
+    question: "Wer hat das EU-Gremium gestartet?",
+    answers: ["Lehrer", "Ursula von der Leyen", "Influencer"],
+    correct: 1,
+    info: "Die richtige Antwort ist: Ursula von der Leyen. Sie ist die Präsidentin der Europäischen Kommission und damit eine der wichtigsten Politikerinnen der EU. Sie setzt sich dafür ein, dass das Internet sicherer wird – besonders für Kinder und Jugendliche."
+  },
+  {
+    question: "Wer arbeitet im Gremium mit?",
+    answers: ["Nur Politiker", "Nur Kinder", "Experten und Jugendliche"],
+    correct: 2,
+    info: "Die richtige Antwort ist: Experten und Jugendliche. Es arbeiten Fachleute aus verschiedenen Bereichen zusammen, z. B. aus Wissenschaft und Technik. Auch junge Menschen bringen ihre eigenen Erfahrungen ein."
+  },
+  {
+    question: "Welches ist KEIN Problem?",
+    answers: ["Cybermobbing", "Gefährliche Inhalte", "Hausaufgaben"],
+    correct: 2,
+    info: "Die richtige Antwort ist: Hausaufgaben. Echte Probleme im Internet sind zum Beispiel Cybermobbing oder gefährliche Inhalte. Hausaufgaben gehören natürlich nicht dazu 😉"
+  },
+  {
+    question: "Was ist eine Lösung?",
+    answers: ["Digitale Bildung", "Internet verbieten", "Keine Regeln"],
+    correct: 0,
+    info: "Die richtige Antwort ist: Digitale Bildung. Kinder lernen dabei, wie sie sicher im Internet unterwegs sind und Risiken erkennen können. Das ist viel sinnvoller als das Internet zu verbieten."
+  }
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+function startQuiz() {
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('quizScreen').style.display = 'flex';
+  loadQuestion();
+}
+
+function loadQuestion() {
+  const quiz = document.getElementById("quiz");
+  quiz.innerHTML = "";
+
+  if (currentQuestion >= quizData.length) {
+    showFinalScore();
+    return;
+  }
+
+  const q = quizData[currentQuestion];
+  quiz.innerHTML = `<h3>${q.question}</h3>`;
+
+  q.answers.forEach((answer, index) => {
+    const btn = document.createElement("button");
+    btn.className = "answer-btn";
+    btn.innerText = answer;
+    btn.onclick = () => selectAnswer(btn, index, q);
+    quiz.appendChild(btn);
+  });
+}
+
+function selectAnswer(button, index, q) {
+  const buttons = document.querySelectorAll(".answer-btn");
+
+  buttons.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.correct) btn.classList.add("correct");
+    if (i === index && index !== q.correct) btn.classList.add("wrong");
+  });
+
+  const feedback = document.createElement("div");
+  feedback.className = "feedback";
+
+  if (index === q.correct) {
+    score++;
+    feedback.innerText = "✅ Richtig!";
+  } else {
+    feedback.innerText = "❌ Falsch!";
+  }
+
+  const infoBox = document.createElement("div");
+  infoBox.className = "info-box";
+  infoBox.innerText = q.info;
+
+  const nextBtn = document.createElement("button");
+  nextBtn.className = "next-btn";
+  nextBtn.innerText = "Nächste Frage";
+  nextBtn.onclick = () => {
+    currentQuestion++;
+    loadQuestion();
+  };
+
+  const quiz = document.getElementById("quiz");
+  quiz.appendChild(feedback);
+  quiz.appendChild(infoBox);
+  quiz.appendChild(nextBtn);
+}
+
+function showFinalScore() {
+  document.getElementById("quiz").innerHTML = "";
+
+  let message = "";
+  if (score === quizData.length) message = "🏆 Perfekt!";
+  else if (score >= 3) message = "👍 Gut gemacht!";
+  else message = "📚 Versuch es nochmal!";
+
+  document.getElementById("score").innerHTML = `<h2>${score}/${quizData.length}</h2><p>${message}</p>`;
+}
+</script>
+
+</body>
+</html>
